@@ -3,87 +3,169 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductPrice;
+use App\Models\ProductUnit;
+use App\Models\Unit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class ProductController extends Controller
 {
-    public function index () 
+    public function index (Request $request) 
     {
-        $products = Product::all();
+        $query = Product::query();
+
+        // 🔍 search
+        if ($request->search) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nama_barang', 'like', '%' . $request->search . '%')
+                ->orWhere('kode_barang', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // 🎯 filter type
+        if ($request->type) {
+            $query->where('type', $request->type);
+        }
+
+        // 📌 filter status
+        if ($request->status !== null && $request->status !== '') {
+            $query->where('suspended', $request->status);
+        }
+
+        $products = $query->orderBy('nama_barang', 'asc')->paginate(10);
+
         return view('admin.produk.index', compact('products'));
+
     }
 
     public function create() 
     {
-        return view('admin.produk.tambah');
+        $units = Unit::where('suspended', false)->get();
+        return view('admin.produk.tambah', compact('units'));
     }
 
     public function store(Request $request)
     {
-        // $request->validate([
-        //     'nama_barang' => 'required|string',
-        //     'kode_barang' => 'required|string',
-        //     'stok_barang' => 'required|integer',
-        //     'minimal_barang' => 'nullable|integer',
-        //     'harga_jual' => 'required|numeric',
-        //     'harga_beli' => 'required|numeric',
-        //     'foto_barang' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg|max:2048',
-        // ]);
+        DB::beginTransaction();
 
-        $stok_barang = $request->input('isi') * $request->input('stok');
+        try {
+            $lastKode = Product::max('kode_barang');
+            $nextNumber = $lastKode ? ((int)$lastKode + 1) : 1;
+            $kode = str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
 
-        $products = new Product();
-        $products->nama_barang = $request->nama_barang;
-        $products->kode_barang = $request->kode_barang;
-        $products->stok_barang = $stok_barang;
-        $products->minimal_barang = $request->minimal_barang;
-        $products->harga_jual = $request->harga_jual;
-        $products->harga_beli = $request->harga_beli;
+            $products = Product::create([
+                'nama_barang' => $request->nama_barang,
+                'kode_barang' => $kode,
+                'unit_id' => $request->unitIds ?? null,
+                'type' => $request->type,
+            ]);
 
-        if ($request->hasFile('foto_barang')) {
-            $image = $request->file('foto_barang');
-            $filename = time() . '.' . $image->getClientOriginalExtension();
-            $path = $image->storeAs('public', $filename);
+            if ($request->type === 'barang') {
+                foreach ($request->unit_id as $key => $unitId) {
+                    ProductUnit::create([
+                        'product_id' => $products->id,
+                        'unit_id' => $unitId,
+                        'conversi' => $request->conversi[$key],
+                        'price' => $request->price[$key],
+                    ]);
+                }
+            }
 
-            $products->foto_barang = $path;
+            if ($request->type === 'jasa') {
+                foreach ($request->name as $key => $name) {
+                    ProductPrice::create([
+                        'product_id' => $products->id,
+                        'name' => $name,
+                        'price' => $request->service_price[$key],
+                    ]);
+                }
+            }
+            DB::commit();
+            toast('Berhasil ditambahkan','success');
+            return redirect()->back();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            dd($th->getMessage());
         }
-
-        $products->save();
-
-        notify()->success('Produk Berhasil Ditambahkan');
-        return redirect('/product-create');
     }
 
     public function edit($id) 
     {
-        $products = Product::findOrFail($id);
+        $products = Product::with([
+            'prices',
+            'recipes.material',
+            'units.unit'
+        ])->findOrFail($id);
+        $units = Unit::where('suspended', false)->get();
+        $materials = Product::where('type', 'barang')->get();
 
-        return view('admin.produk.edit', compact('products'));
+        return view('admin.produk.edit', compact('products', 'materials', 'units'));
     }
 
     public function update(Request $request, $id) 
     {
-        $products = Product::findOrFail($id);
-        $products->nama_barang = $request->nama_barang;
-        $products->stok_barang = $request->stok_barang;
-        $products->minimal_barang = $request->minimal_barang;
-        $products->harga_jual = $request->harga_jual;
-        $products->harga_beli = $request->harga_beli;
+        DB::beginTransaction();
 
-        if ($request->hasFile('foto_barang')) {
-            if ($products->foto_barang && Storage::exists($products->foto_barang)) {
-                Storage::delete($products->foto_barang);
+        try {
+            $product = Product::findOrFail($id);
+
+            $foto = $product->foto_barang;
+            if($request->hasFile('foto_barang')){
+                if ($foto && Storage::disk('public')->exists($foto)) {
+                    Storage::disk('public')->delete($foto);
+                }
+
+                $foto = $request->file('foto_barang')->store('products', 'public');
             }
-            $products->foto_barang = $request->file('foto_barang')->store('public');
+
+            $product->update([
+                'nama_barang' => $request->nama_barang,
+                'foto_barang' => $foto,
+                'unit_id' => $request->unitIds,
+            ]);
+
+            if ($request->type === 'barang') {
+                $product->units()->delete();
+                foreach ($request->unit_id as $key => $unitId) {
+                    $product->units()->create([
+                        'unit_id' => $unitId,
+                        'conversi' => $request->conversi[$key],
+                        'price' => $request->price[$key],
+                    ]);
+                }
+            }
+            
+            if ($request->type === 'jasa') {
+                $product->prices()->delete();
+                foreach ($request->name as $key => $name) {
+                    $product->prices()->create([
+                        'name' => $name,
+                        'price' => $request->service_price[$key],
+                    ]);
+                }
+            }
+
+            $product->recipes()->delete();
+            if ($request->material_product){
+                foreach ($request->material_product as $key => $material) {
+                    $product->recipes()->create([
+                        'material_product' => $material,
+                        'quantity' => $request->quantity[$key],
+                    ]);
+                }
+            }
+
+            // dd($request->all());
+            DB::commit();
+            toast('Berhasil diubah','success');
+            return redirect()->back();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            dd($th->getMessage());
         }
-
-        $products->update();
-
-        app(SendSmsController::class)->sendsms();
-
-        notify()->success('Produk berhasil diupdate');
-        return redirect('/product');
     }
 
     public function destroy($id) 
@@ -93,17 +175,16 @@ class ProductController extends Controller
             if ($products->foto_barang && Storage::exists($products->foto_barang)) {
                 Storage::delete($products->foto_barang);
             }
-    
             $products->delete();
-            
-            notify()->success('Data berhasil dihapus ⚡️', 'My custom title');
+            alert()->success('Berhasil','Barang telah dihapus');
             return redirect('/product');
         }
 
-    public function listPembelian () {
-
-        $products = Product::whereColumn('stok_barang', '<=', 'minimal_barang')->get();
-        return view('admin.produk.listbeli', compact('products'));
+    public function show($id) 
+    {
+        $product = Product::with('stockMovements')->findOrFail($id);
+        // dd($product);
+        return view('admin.produk.show', compact('product'));
     }
 
     public function cetakProduct() 

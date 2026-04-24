@@ -4,13 +4,6 @@
 
 @section('content')
 
-<style>
-    .bi{
-        font-size: 100px;
-        margin-right: 20px;
-    }
-</style>
-
 <div class="row">
     <div class="col-12 col-md-6 d-flex">
         <div class="card flex-fill border-1">

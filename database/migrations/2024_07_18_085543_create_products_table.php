@@ -13,12 +13,16 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->string('kode_barang')->unique();
             $table->string('nama_barang');
-            $table->integer('stok_barang');
+            $table->foreignId('unit_id')->nullable()->constrained()->restrictOnDelete();
+            $table->enum('type', ['barang', 'jasa']);
+            $table->integer('stok_barang')->default(0);
             $table->integer('minimal_barang')->default(1);
-            $table->string('foto_barang');
-            $table->decimal('harga_beli', 10, 2);
-            $table->decimal('harga_jual', 10, 2);
+            $table->string('foto_barang')->nullable();
+            $table->decimal('harga_beli', 10, 2)->default(0);
+
+            $table->boolean('suspended')->default(false);
             $table->timestamps();
         });
     }

@@ -16,7 +16,7 @@ class GajiKaryawan extends Model
         'gaji_pokok'
     ];
 
-    public function karyawan () 
+    public function karyawan()
     {
         return $this->belongsTo(Karyawan::class, 'karyawan_id');
     }

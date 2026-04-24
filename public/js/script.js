@@ -1,77 +1,44 @@
 const sidebarToggle = document.querySelector("#sidebar-toggle");
-sidebarToggle.addEventListener("click",function(){
+sidebarToggle.addEventListener("click", function () {
     document.querySelector("#sidebar").classList.toggle("collapsed");
 });
 
-document.querySelector(".theme-toggle").addEventListener("click",() => {
-    toggleLocalStorage();
-    toggleRootClass();
-});
-
-function toggleRootClass(){
-    const current = document.documentElement.getAttribute('data-bs-theme');
-    const inverted = current == 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-bs-theme',inverted);
+function toggleRootClass() {
+    const current = document.documentElement.getAttribute("data-bs-theme");
+    const inverted = current == "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-bs-theme", inverted);
 }
 
-function toggleLocalStorage(){
-    if(isLight()){
+function toggleLocalStorage() {
+    if (isLight()) {
         localStorage.removeItem("light");
-    }else{
-        localStorage.setItem("light","set");
+    } else {
+        localStorage.setItem("light", "set");
     }
 }
 
-function isLight(){
+function isLight() {
     return localStorage.getItem("light");
 }
 
-if(isLight()){
+if (isLight()) {
     toggleRootClass();
 }
 
-document.getElementById('opt').addEventListener('click', function() {
-    var dropdown = document.getElementById('opt');
-    if (dropdown.classList.contains('show')) {
-        dropdown.classList.remove('show');
+document.getElementById("opt").addEventListener("click", function () {
+    var dropdown = document.getElementById("opt");
+    if (dropdown.classList.contains("show")) {
+        dropdown.classList.remove("show");
     } else {
-        dropdown.classList.add('show');
+        dropdown.classList.add("show");
     }
 });
 
-document.getElementById('laporan').addEventListener('click', function() {
-    var dropdown = document.getElementById('laporan');
-    if (dropdown.classList.contains('show')) {
-        dropdown.classList.remove('show');
+document.getElementById("laporan").addEventListener("click", function () {
+    var dropdown = document.getElementById("laporan");
+    if (dropdown.classList.contains("show")) {
+        dropdown.classList.remove("show");
     } else {
-        dropdown.classList.add('show');
+        dropdown.classList.add("show");
     }
-});
-
-
-
-document.getElementById('pendapatan-harian').addEventListener('click', function() {
-    fetch('/pendapatan-harian')
-        .then(response => response.text())
-        .then(data => {
-            document.getElementById('tabel-pendapatan').innerHTML = data;
-        });
-    });
-
-document.getElementById('pendapatan-bulanan').addEventListener('click', function() {
-fetch('/pendapatan-bulanan')
-    .then(response => response.text())
-    .then(data => {
-
-        document.getElementById('tabel-pendapatan').innerHTML = data;
-    });
-});
-
-document.getElementById('absensi').addEventListener('click', function() {
-fetch('/absensi')
-    .then(response => response.text())
-    .then(data => {
-
-        document.getElementById('tabel-pendapatan').innerHTML = data;
-    });
 });

@@ -57,7 +57,7 @@ class User extends Authenticatable
         return $this->hasMany(Pengeluaran::class);
     }
 
-    public function karyawan () {
+    public function karyawans () {
         return $this->hasMany(Karyawan::class);
     }
 
@@ -66,4 +66,18 @@ class User extends Authenticatable
         return $this->belongsTo(Shift::class, 'shift_id');
     }
 
+    public function karyawan()
+    {
+        return $this->hasOne(Karyawan::class);
+    }
+
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function payrolls()
+    {
+        return $this->hasMany(Payroll::class, 'user_id');
+    }
 }

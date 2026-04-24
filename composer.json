@@ -13,6 +13,7 @@
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
         "mckenziearts/laravel-notify": "^2.5",
+        "realrashid/sweet-alert": "^7.3",
         "twilio/sdk": "^8.2"
     },
     "require-dev": {

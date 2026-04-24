@@ -2,131 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Pengeluaran;
+use App\Models\CashFlow;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 
 class PengeluaranController extends Controller
 {
     public function index() 
     {
-        if (auth()->user()->position_id == 1) 
-        {
-            $pengeluarans = Pengeluaran::all();
-            $totalSeluruh = Pengeluaran::sum('total');
-            return view('admin.laporan.pengeluaran.index', compact('pengeluarans', 'totalSeluruh'));
-
-        } else if (auth()->user()->position_id == 2) 
-        {
-            $user = Auth::user();
-            $pengeluarans = Pengeluaran::with('user')->where('user_id', $user->id)->orderBy('tanggal', 'desc')->get();
-            $totalSeluruh = Pengeluaran::where('user_id', $user->id)->sum('total');
-
-            return view('karyawan.pengeluaran.index', compact('pengeluarans', 'totalSeluruh'));
-        } else 
-        {
-
-        }
-        
+        $cashExpense = CashFlow::where('type', 'out')->whereIn('category', ['operational', 'listrik', 'pdam', 'sewa'])->get();
+        return view('admin.pengeluaran.index', compact('cashExpense'));
     }
 
     public function create () 
     {
-        if (auth()->user()->position_id == 1){
-            
-            $users = User::where('position_id', 2)->get();
-            return view('admin.laporan.pengeluaran.tambah', compact('users'));
-
-        }else{
-
-            return view('karyawan.pengeluaran.tambah');
-        }
-        return view('karyawan.pengeluaran.tambah');
+        return view('admin.pengeluaran.create');
     }
 
     public function store(Request $request) 
     {
-        $user = Auth::user();
-
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'tanggal' => 'required|date',
-            'total' => 'required|numeric',
-            'keterangan' => 'nullable'
+        CashFlow::create([
+            'user_id' => Auth::id(),
+            'date' => now(),
+            'type' => 'out',
+            'category' => $request->category,
+            'amount' => $request->amount,
+            'description' => $request->description,
         ]);
 
-        Pengeluaran::create([
-            'user_id' => $request->user_id,
-            'tanggal' => $request->tanggal,
-            'total' => $request->total,
-            'keterangan' => $request->keterangan
-        ]);
-
-        
-        return redirect('/pengeluaran-create')->with('success', 'Pengeluaran Berhasil Ditambahkan');
+        toast('Berhasil menambahkan pengeluaran', 'success');
+        return redirect()->back();
     }
 
     public function edit($id) 
     {
-        if (auth()->user()->position_id == 1){
-            $users = User::all();
-            $pengeluarans = Pengeluaran::findOrFail($id);
-            return view('admin.laporan.pengeluaran.edit', compact('pengeluarans', 'users'));
-
-        }else{
-            $pengeluarans = Pengeluaran::findOrFail($id);
-            return view('karyawan.pengeluaran.edit', compact('pengeluarans'));
-        }
-       
-
+        
     }
 
     public function update(Request $request, $id) 
     {
-        $pengeluarans = Pengeluaran::findOrFail($id);
-
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'tanggal' => 'required|date',
-            'total' => 'required|numeric',
-            'keterangan' => 'nullable'
-        ]);
-
-        $pengeluarans->update([
-            'user_id' => $request->user_id,
-            'tanggal' => $request->tanggal,
-            'total' => $request->total,
-            'keterangan' => $request->keterangan,
-        ]);
-
-
-        return redirect('/pengeluaran')->with('success', 'Pengeluaran Berhasil Diupdate');
+        
     }
 
     public function destroy ($id) 
     {
-        $pengeluaran = Pengeluaran::findOrFail($id);
-
-        $pengeluaran->delete();
-    
-       
-        return redirect('/pengeluaran')->with('success', 'Pengeluaran Berhasil Dihapus');
+        
     }
 
-    public function cetakPengeluaran(Request $request) 
+    public function print($id)
     {
-        $pengeluarans = Pengeluaran::all();
-        $totalSeluruh = Pengeluaran::sum('total');
-
-        if($request->get('export') == 'pdf') {
-            $pdf = Pdf::loadView('admin.laporan.pengeluaran.pdf.cetak-laporan', [
-                'pengeluarans' => $pengeluarans,
-            ]);
-            return $pdf->download('laporan_pengeluaran.pdf');
-        }
-
-        return view('admin.laporan.pengeluaran.cetak-laporan', compact('pengeluarans', 'totalSeluruh'));
+        $expense = CashFlow::findOrFail($id);
+        return view('admin.pengeluaran.print', compact('expense'));
     }
 }

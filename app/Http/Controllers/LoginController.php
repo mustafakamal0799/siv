@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,30 +18,32 @@ class LoginController extends Controller
             'password' => ['required']
         ]);
 
-        // Check if the username exists
-        $user = User::where('username', $request->username)->first();
+        if (Auth::attempt($credentials)) {
 
-        if ($user) {
-            // Check if the password is correct
-            if (Auth::attempt($credentials)) {
-                if (Auth::user()->position_id == 1) {
-                    return redirect('/dashboard');
-                }
-                if (Auth::user()->position_id == 2) {
-                    return redirect('/dashboard');
-                }
-            } else {
-                // Username is correct but password is wrong
-                return redirect('/')->with('error', 'Password Salah');
+            $request->session()->regenerate();
+
+            // redirect berdasarkan role
+            if (Auth::user()->position_id == 1) {
+                return redirect('/dashboard');
             }
-        } else {
-            // Username does not exist
-            $userWithSamePassword = User::where('password', bcrypt($request->password))->first();
-            if ($userWithSamePassword) {
-                return redirect('/')->with('error', 'Username Salah');
-            } else {
-            return redirect('/')->with('error', 'Username dan Password Salah');
+
+            if (Auth::user()->position_id == 2) {
+                return redirect('/dashboard');
             }
+
+            return redirect('/dashboard');
         }
+
+        return back()->with('error', 'Username atau Password salah');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
 }

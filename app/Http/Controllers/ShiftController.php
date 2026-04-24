@@ -7,58 +7,55 @@ use App\Models\Shift;
 
 class ShiftController extends Controller
 {
-    public function index() 
+    public function index()
     {
         $shifts = Shift::all();
-
         return view('admin.absensi.shift.index', compact('shifts'));
     }
 
-    public function create() 
+    public function create()
     {
         return view('admin.absensi.shift.tambah');
     }
 
-    public function store(Request $request) 
+    public function store(Request $request)
     {
-        $request->validate([
-            'nama_shift' => 'required',
-            'jam_masuk' => 'nullable',
-            'jam_keluar' => 'nullable',
+        $data = $request->validate([
+            'name' => 'required',
+            'time_in' => 'required',
+            'time_out' => 'required',
+            'tolerance_minutes' => 'nullable|integer'
         ]);
 
-        Shift::create([
-            'nama_shift' => $request->nama_shift,
-            'jam_masuk' => $request->jam_masuk,
-            'jam_keluar' => $request->jam_keluar,
-        ]);
+        Shift::create($data);
 
-        return redirect('/shift');
+        toast('Berhasil menambahkan shift', 'success');
+        return redirect()->back();
     }
 
-    public function edit($id) 
+    public function show($id)
+    {
+        return Shift::findOrFail($id);
+    }
+
+    public function update(Request $request, $id)
     {
         $shift = Shift::findOrFail($id);
 
-        return view('admin.absensi.shift.edit', compact('shift'));
+        $shift->update($request->validate([
+            'name' => 'required',
+            'time_in' => 'required',
+            'time_out' => 'required',
+            'tolerance_minutes' => 'nullable|integer'
+        ]));
+
+        return $shift;
     }
 
-    public function update(Request $request, $id) 
+    public function destroy($id)
     {
-        $shift = Shift::findOrFail($id);
-
-        $request->validate([
-            'nama_shift' => 'required',
-            'jam_masuk' => 'nullable',
-            'jam_keluar' => 'nullable',
-        ]);
-
-        $shift->update([
-            'nama_shift' => $request->nama_shift,
-            'jam_masuk' => $request->jam_masuk,
-            'jam_keluar' => $request->jam_keluar,
-        ]);
-
-        return redirect('/shift');
+        Shift::findOrFail($id)->delete();
+        toast('Data berhasil dihapus', 'success');
+        return redirect()->back();
     }
 }

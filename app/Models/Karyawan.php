@@ -29,11 +29,6 @@ class Karyawan extends Model
         return $this->belongsTo(Position::class);
     }
 
-    public function gaji() 
-    {
-        return $this->hasOne(GajiKaryawan::class, 'karyawan_id');
-    }
-
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -42,5 +37,10 @@ class Karyawan extends Model
     public function pendapatan () 
     {
         return $this->hasMany(Pendapatan::class, 'user_id', 'user_id');
+    }
+
+    public function gaji()
+    {
+        return $this->hasOne(GajiKaryawan::class, 'karyawan_id');
     }
 }

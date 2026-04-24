@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\ShiftEmployee;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,16 +10,15 @@ class Shift extends Model
 {
     use HasFactory;
 
-    protected $fillable = 
-    [
-        'nama_shift',
-        'jam_masuk',
-        'jam_keluar',
+    protected $fillable = [
+        'name',
+        'time_in',
+        'time_out',
+        'tolerance_minutes',
     ];
 
-    public function shiftKaryawan()
+    public function shiftEmployees()
     {
-        return $this->hasMany(ShiftKaryawan::class);
+        return $this->hasMany(ShiftEmployee::class);
     }
-
 }

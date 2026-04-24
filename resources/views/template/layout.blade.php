@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -7,8 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TAKA | @yield('title')</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css">
-    <script src="https://kit.fontawesome.com/ae360af17e.js" crossorigin="anonymous"></script>
-    {{-- @notifyCss --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
@@ -23,7 +21,6 @@
 <body>
     
     <div class="wrapper">
-        {{-- <x-notify::notify /> --}}
         <aside id="sidebar" class="js-sidebar">
             <!-- Content For Sidebar -->
             <div class="h-100">
@@ -42,14 +39,14 @@
                         </li>
                         <li class="sidebar-item">
                             <a href="/dashboard" class="sidebar-link">
-                                <i class="fa-solid fa-list pe-2"></i>
+                                <i class="bi bi-speedometer2 pe-2"></i>
                                 Dashboard
                             </a>
                         </li>
                         <hr>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#pages" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-file-lines pe-2"></i>
+                                aria-expanded="false"><i class="bi bi-database pe-2"></i>
                                 Master Data
                             </a>
                             <ul id="pages" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
@@ -66,61 +63,83 @@
                         </li>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#absensi" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-file-lines pe-2"></i>
+                                aria-expanded="false"><i class="bi bi-calendar-check pe-2"></i>
                                 Absensi
                             </a>
                             <ul id="absensi" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                                 <li class="sidebar-item">
-                                    <a href="/shift" class="sidebar-link">Shift</a>
+                                    <a href="{{route('shifts.index')}}" class="sidebar-link">Shift</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/shift-karyawan" class="sidebar-link">Jam Kerja</a>
+                                    <a href="{{route('shift-employees.index')}}" class="sidebar-link">Jam Kerja</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/admin/absensi/riwayat" class="sidebar-link">Laporan Absensi</a>
+                                    <a href="{{route('absen.index')}}" class="sidebar-link">Absen</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('absensi.report')}}" class="sidebar-link">Laporan Absensi</a>
                                 </li>
                             </ul>
                         </li>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#posts" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-warehouse pe-2"></i>
-                                Product
+                                aria-expanded="false"><i class="bi bi-box-seam pe-2"></i>
+                                Persedian
                             </a>
                             <ul id="posts" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                                 <li class="sidebar-item">
-                                    <a href="/product" class="sidebar-link">Stok Barang</a>
+                                    <a href="/product" class="sidebar-link">Barang & Jasa</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link collapsed" data-bs-target="#purchase" data-bs-toggle="collapse"
+                                aria-expanded="false"><i class="bi bi-receipt pe-2"></i>
+                                Pembelian
+                            </a>
+                            <ul id="purchase" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                                <li class="sidebar-item">
+                                    <a href="{{route('purchases.index')}}" class="sidebar-link">Pesan Barang</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('purchase-return.index')}}" class="sidebar-link">Retur Barang</a>
                                 </li>
                                 <li class="sidebar-item">
                                     <a href="/supplier" class="sidebar-link">Supplier</a>
                                 </li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link collapsed" data-bs-target="#sales" data-bs-toggle="collapse"
+                                aria-expanded="false"><i class="bi bi-cash-stack pe-2"></i>
+                                Penjualan
+                            </a>
+                            <ul id="sales" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                                 <li class="sidebar-item">
-                                    <a href="/order" class="sidebar-link">Order</a>
-                                </li>
-                                <li class="sidebar-item">
-                                    <a href="/predictions" class="sidebar-link">Prediksi Stok Barang</a>
+                                    <a href="{{route('sales.index')}}" class="sidebar-link">Jual Barang</a>
                                 </li>
                             </ul>
                         </li>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#auth" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-coins pe-2"></i>
+                                aria-expanded="false"><i class="bi bi-wallet2 pe-2"></i>
                                 Keuangan
                             </a>
                             <ul id="auth" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                                 <li class="sidebar-item">
-                                    <a href="/laporan-harian" class="sidebar-link">Laporan Harian</a>
+                                    <a href="{{route('cash.index')}}" class="sidebar-link">Arus Kas</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/laporan-bulanan" class="sidebar-link">Laporan Bulanan</a>
+                                    <a href="{{route('pendapatan.index')}}" class="sidebar-link">Pendapatan</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/laporan-tahunan" class="sidebar-link">Laporan Tahunan</a>
+                                    <a href="{{route('pengeluaran.index')}}" class="sidebar-link">Pengeluaran</a>
                                 </li>
                             </ul>
                         </li>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#opt" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-money-bills pe-2"></i>
+                                aria-expanded="false"><i class="bi bi-cash-stack pe-2"></i>
                                 Gaji
                             </a>
                             <ul id="opt" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
@@ -128,24 +147,42 @@
                                     <a href="/gaji" class="sidebar-link">Gaji Karyawan</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/report-gaji" class="sidebar-link">Laporan Gaji</a>
+                                    <a href="{{route('payroll.proses')}}" class="sidebar-link">Proses Gaji</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('payroll.index')}}" class="sidebar-link">Riwayat Gaji</a>
                                 </li>
                             </ul>
                         </li>
                         <li class="sidebar-item">
                             <a href="#" class="sidebar-link collapsed" data-bs-target="#laporan" data-bs-toggle="collapse"
-                                aria-expanded="false"><i class="fa-solid fa-money-bills pe-2"></i>
-                                Laporan
+                                aria-expanded="false"><i class="bi bi-bar-chart-line pe-2"></i>
+                                Daftar Laporan
                             </a>
                             <ul id="laporan" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                                 <li class="sidebar-item">
-                                    <a href="/pendapatan" class="sidebar-link">Laporan Pendapatan</a>
+                                    <a href="{{route('report.penjualan')}}" class="sidebar-link">Laporan Penjualan</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/pengeluaran" class="sidebar-link">Laporan Pengeluaran</a>
+                                    <a href="{{route('report.pembelian')}}" class="sidebar-link">Laporan Pembelian</a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a href="/laba-rugi" class="sidebar-link">Laporan Laba - Rugi</a>
+                                    <a href="{{route('report.income')}}" class="sidebar-link">Laporan Pendapatan</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('report.expense')}}" class="sidebar-link">Laporan Pengeluaran</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('report.absensi')}}" class="sidebar-link">Laporan Absensi</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('report.stok')}}" class="sidebar-link">Laporan Stok</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('payroll.laporan')}}" class="sidebar-link">Laporan Gaji</a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="{{route('report.labaRugi')}}" class="sidebar-link">Laporan Laba-Rugi</a>
                                 </li>
                             </ul>
                         </li>
@@ -172,7 +209,7 @@
                         </a>
                         <ul id="pages" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
                             <li class="sidebar-item">
-                                <a href="/absensi" class="sidebar-link">Absensi</a>
+                                <a href="{{route('absen.index')}}" class="sidebar-link">Absensi</a>
                             </li>
                         </ul>
                     </li>
@@ -209,7 +246,12 @@
                             <div class="dropdown-menu dropdown-menu-end">
                                 <a href="#" class="dropdown-item">Profile</a>
                                 <a href="#" class="dropdown-item">Setting</a>
-                                <a href="/" class="dropdown-item">Logout</a>
+                                <form action="{{ route('logout') }}" method="POST" class="dropdown-item">
+                                    @csrf
+                                    <button class="btn">
+                                        <i class="bi bi-box-arrow-right me-1"></i> Logout
+                                    </button>
+                                </form>
                             </div>
                         </li>
                     </ul>
@@ -227,17 +269,14 @@
                     </main>
                 </div>
             </main>
-            <a href="#" class="theme-toggle">
-                <i class="fa-regular fa-moon"></i>
-                <i class="fa-regular fa-sun"></i>
-            </a>
         </div>
     </div>
     
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/script.js"></script>
-
-    @notifyJs
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @include('sweetalert::alert')
+    @stack('scripts')
 </body>
 
 </html>
